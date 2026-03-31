@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LuminOS – LED Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Background Layers -->
+  <div class="bg-grain"></div>
+  <div class="bg-glow" id="bgGlow"></div>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="logo-mark">◈</span>
+      <span class="logo-text">LUMINOS</span>
+    </div>
+    <div class="topbar-center">
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusLabel">Connecting…</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="mono" id="clockDisplay">--:--:--</span>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="stage">
+
+    <!-- LEFT COLUMN -->
+    <section class="col-left">
+
+      <!-- Device Card -->
+      <div class="card device-card">
+        <div class="card-label">DEVICE</div>
+        <div class="device-visual">
+          <div class="esp-board">
+            <div class="esp-chip">ESP32</div>
+            <div class="led-dot" id="ledDot"></div>
+            <div class="led-label mono">GPIO 2</div>
+            <div class="pin-row top">
+              <span class="pin"></span><span class="pin"></span><span class="pin"></span>
+              <span class="pin"></span><span class="pin"></span><span class="pin"></span>
+            </div>
+            <div class="pin-row bottom">
+              <span class="pin"></span><span class="pin"></span><span class="pin"></span>
+              <span class="pin"></span><span class="pin"></span><span class="pin"></span>
+            </div>
+          </div>
+        </div>
+        <div class="device-meta">
+          <div class="meta-row">
+            <span class="meta-key">MCU</span>
+            <span class="meta-val mono">Espressif ESP32</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">LED</span>
+            <span class="meta-val mono">Built-in · Blue</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">Backend</span>
+            <span class="meta-val mono">Supabase RT</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="card log-card">
+        <div class="card-label">ACTIVITY LOG</div>
+        <ul class="log-list" id="logList">
+          <li class="log-entry log-system"><span class="mono log-time">--:--:--</span> System ready</li>
+        </ul>
+      </div>
+
+    </section>
+
+    <!-- CENTER COLUMN -->
+    <section class="col-center">
+
+      <!-- Power Toggle -->
+      <div class="card power-card">
+        <div class="card-label">POWER</div>
+        <div class="power-ring-wrap">
+          <div class="power-ring" id="powerRing">
+            <svg class="ring-svg" viewBox="0 0 200 200">
+              <circle class="ring-track" cx="100" cy="100" r="82"/>
+              <circle class="ring-fill" id="ringFill" cx="100" cy="100" r="82"/>
+            </svg>
+            <button class="power-btn" id="powerBtn" aria-label="Toggle LED">
+              <svg class="power-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <path d="M12 2v6"/>
+                <path d="M18.36 5.64a9 9 0 1 1-12.73 0"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="power-state" id="powerState">OFF</div>
+        <div class="power-sub" id="powerSub">Click to activate</div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN -->
+    <section class="col-right">
+
+      <!-- Blink Speed -->
+      <div class="card speed-card">
+        <div class="card-label">BLINK SPEED</div>
+        <div class="speed-display">
+          <span class="speed-value mono" id="speedValue">SOLID</span>
+        </div>
+
+        <div class="speed-presets">
+          <button class="preset-btn active" data-speed="0">SOLID</button>
+          <button class="preset-btn" data-speed="2">SLOW</button>
+          <button class="preset-btn" data-speed="5">MED</button>
+          <button class="preset-btn" data-speed="8">FAST</button>
+          <button class="preset-btn" data-speed="10">RAPID</button>
+        </div>
+
+        <div class="slider-wrap">
+          <div class="slider-labels">
+            <span class="mono">0</span>
+            <span class="mono">10</span>
+          </div>
+          <input type="range" id="speedSlider" min="0" max="10" value="0" step="1" class="speed-slider" />
+          <div class="slider-track-glow" id="sliderGlow"></div>
+        </div>
+
+        <!-- Waveform visualizer -->
+        <div class="wave-wrap">
+          <canvas class="wave-canvas" id="waveCanvas" width="320" height="60"></canvas>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="card stats-card">
+        <div class="card-label">SESSION STATS</div>
+        <div class="stats-grid">
+          <div class="stat-block">
+            <div class="stat-val mono" id="statToggles">0</div>
+            <div class="stat-key">Toggles</div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-val mono" id="statUptime">0s</div>
+            <div class="stat-key">LED Uptime</div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-val mono" id="statUpdates">0</div>
+            <div class="stat-key">DB Writes</div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-val mono" id="statPing">—</div>
+            <div class="stat-key">Latency</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+</body>
+</html>
